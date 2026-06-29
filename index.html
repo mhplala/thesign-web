@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thesign — agent-native 设计工作室</title>
+<meta name="description" content="原生 macOS agent-native 设计工作室。生成、评审、版本、导出与交付，放进一个本地优先的设计工作流。150 套设计系统 · 155 skills · 109 模板。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#161616; --muted:#767676; --faint:#a6a6a6; --line:#e8e8e6;
+  --soft:#f7f7f5; --paper:#ffffff; --canvas:#fbfbfa; --card:#fafaf8;
+  --ok:#32c36a; --accentFg:#ffffff;
+  --shadow-hero:0 16px 30px rgba(0,0,0,.18);
+  --shadow-warm:0 18px 48px rgba(26,25,22,.08);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --sans:"Inter","Noto Sans SC",system-ui,sans-serif;
+  --serif:"Newsreader","Noto Serif SC",Georgia,serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ink:#f2f2f2; --muted:#a9a9aa; --faint:#6f6f73; --line:#303034;
+    --soft:#1c1c1e; --paper:#121214; --canvas:#070708; --card:#161618;
+    --ok:#32d74b; --accentFg:#111111;
+    --shadow-hero:0 18px 36px rgba(0,0,0,.5); --shadow-warm:0 18px 48px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--canvas);-webkit-font-smoothing:antialiased;line-height:1.6;font-size:14px;
+  background-image:radial-gradient(900px 500px at 80% -5%,rgba(255,176,123,.10),transparent 60%),radial-gradient(900px 600px at 8% 8%,rgba(120,148,255,.07),transparent 55%);background-attachment:fixed}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+a{color:inherit;text-decoration:none}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.tnum{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono)}
+
+nav{position:sticky;top:0;z-index:50;backdrop-filter:saturate(140%) blur(14px);background:color-mix(in srgb,var(--canvas) 80%,transparent);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;height:58px;gap:18px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.brand .sp{font-family:var(--serif);font-size:17px}
+nav .links{margin-left:auto;display:flex;align-items:center;gap:22px;font-size:13px;color:var(--muted)}
+nav .links a:hover{color:var(--ink)}
+@media(max-width:620px){nav .links a:not(.btn){display:none}}
+.btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 15px;border-radius:9px;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--paper);color:var(--ink);transition:transform .18s var(--ease),background .18s var(--ease)}
+.btn:hover{background:var(--soft)} .btn:active{transform:scale(.98)}
+.btn.ink{background:var(--ink);color:var(--accentFg);border-color:var(--ink)}
+.btn.ink:hover{opacity:.92;background:var(--ink)}
+.btn.lg{height:46px;padding:0 22px;font-size:14px;border-radius:11px}
+
+header{padding:84px 0 50px;text-align:center}
+.fade{opacity:0;transform:translateY(14px);animation:rise .7s var(--ease) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+h1{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;line-height:1.08;font-size:clamp(34px,6vw,58px);margin:16px auto 0;max-width:15ch}
+.lede{color:var(--muted);font-size:clamp(15px,2.2vw,18px);line-height:1.65;max-width:50ch;margin:20px auto 0}
+.cta{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:30px}
+.cta .meta{width:100%;color:var(--faint);font-size:12px;margin-top:6px}
+.cta .meta b{color:var(--muted);font-weight:500}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);max-width:720px;margin:42px auto 0;border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden}
+.stat{padding:20px 12px;text-align:center;border-right:1px solid var(--line)}
+.stat:last-child{border-right:none}
+.stat .n{font-size:clamp(26px,4vw,34px);font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .l{font-size:11px;color:var(--faint);margin-top:3px;letter-spacing:.04em}
+@media(max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:none}.stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}}
+
+.stage{margin:50px auto 0;max-width:920px}
+.app{border-radius:15px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow-hero);overflow:hidden}
+.titlebar{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.tl{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.titlebar .t{margin-left:8px;font-size:11px;color:var(--faint);font-family:var(--serif)}
+.appbody{display:grid;grid-template-columns:54px 1.05fr 1.25fr;height:380px}
+.rail{border-right:1px solid var(--line);padding:14px 0;display:flex;flex-direction:column;align-items:center;gap:11px;background:var(--card)}
+.rail .d{width:26px;height:26px;border-radius:8px;background:var(--soft);border:1px solid var(--line)}
+.rail .d.on{background:var(--ink)}
+.chat{border-right:1px solid var(--line);padding:18px 16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.ubub{align-self:flex-end;max-width:84%;background:var(--ink);color:var(--accentFg);font-size:12.5px;line-height:1.5;padding:9px 12px;border-radius:12px 12px 4px 12px}
+.asst{display:flex;flex-direction:column;gap:7px}
+.chip{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;font-size:11.5px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-family:var(--mono)}
+.chip .ic{width:13px;height:13px;color:var(--faint)}
+.chip .ok{color:var(--ok)}
+.file{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-size:12px;border:1.5px solid var(--ink);border-radius:9px;padding:7px 11px;font-family:var(--mono);font-weight:500}
+.shimmer{height:7px;width:62%;border-radius:4px;background:linear-gradient(90deg,var(--soft),var(--line),var(--soft));background-size:200% 100%;animation:sweep 1.4s linear infinite}
+@keyframes sweep{to{background-position:-200% 0}}
+.canvas{position:relative;background:radial-gradient(420px 260px at 75% 0%,rgba(255,176,123,.10),transparent 60%),radial-gradient(420px 300px at 10% 100%,rgba(120,148,255,.08),transparent 55%),var(--canvas);display:flex;align-items:center;justify-content:center;padding:26px}
+.slide{width:100%;max-width:330px;aspect-ratio:16/10;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-warm);padding:20px;display:flex;flex-direction:column;gap:9px}
+.slide .kick{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.slide .ttl{font-family:var(--serif);font-size:18px;line-height:1.15;font-weight:500}
+.slide .row{display:flex;gap:7px;margin-top:auto;align-items:flex-end;height:54px}
+.slide .bar{flex:1;background:var(--soft);border-radius:3px 3px 0 0}
+.slide .bar.ink{background:var(--ink)}
+.slide .src{font-size:9px;color:var(--faint);font-family:var(--mono)}
+.spark{position:absolute;top:14px;right:16px;font-family:var(--serif);font-size:15px;color:var(--faint)}
+
+section.band{padding:64px 0;border-top:1px solid var(--line)}
+.eyebrow{text-align:center;margin-bottom:8px}
+.h2{font-family:var(--serif);font-weight:500;font-size:clamp(24px,3.6vw,32px);text-align:center;letter-spacing:-.01em}
+.sub{text-align:center;color:var(--muted);max-width:52ch;margin:12px auto 0;font-size:15px}
+
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:40px}
+.card{grid-column:span 2;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;transition:background .2s var(--ease)}
+.card:hover{background:var(--card)}
+.card .ic{width:34px;height:34px;border-radius:9px;background:var(--soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin-bottom:13px}
+.card .ic svg{width:17px;height:17px;color:var(--ink)}
+.card h3{font-size:14.5px;font-weight:600;margin-bottom:5px}
+.card p{color:var(--muted);font-size:12.5px;line-height:1.6}
+.card .tag{display:inline-block;margin-top:10px;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-family:var(--mono)}
+@media(max-width:880px){.grid{grid-template-columns:repeat(2,1fr)}.card{grid-column:auto}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.appbody{grid-template-columns:1fr;height:auto}.rail,.chat{border-right:none;border-bottom:1px solid var(--line)}}
+
+/* library marquee */
+.brands{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:760px;margin:34px auto 0}
+.brands span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.brands .more{color:var(--faint);background:transparent;border-style:dashed}
+
+/* trust */
+.badges{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+.badge svg{width:14px;height:14px;color:var(--ink)}
+
+.quote{max-width:34ch;margin:0 auto;text-align:center}
+.quote .sp{font-family:var(--serif);font-size:26px;color:var(--faint);display:block;margin-bottom:14px}
+.quote p{font-family:var(--serif);font-size:clamp(20px,3vw,27px);line-height:1.4;font-weight:400}
+.quote cite{display:block;margin-top:18px;font-style:normal;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+
+.dl{text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-warm);padding:48px 28px;max-width:680px;margin:0 auto}
+.dl .v{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:14px}
+.dl .v .dot{color:var(--ok)}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px;counter-reset:s}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px}
+.step::before{counter-increment:s;content:"0" counter(s);font-family:var(--mono);font-size:12px;color:var(--faint)}
+.step h3{font-size:14px;font-weight:600;margin:10px 0 5px}
+.step p{color:var(--muted);font-size:12.5px;line-height:1.55}
+@media(max-width:680px){.steps{grid-template-columns:1fr}}
+
+footer{border-top:1px solid var(--line);padding:34px 0;margin-top:64px;color:var(--faint);font-size:12.5px}
+footer .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted)} footer a:hover{color:var(--ink)}
+footer .sp{font-family:var(--serif);color:var(--ink)}
+footer .right{margin-left:auto;display:flex;gap:18px}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><span class="sp">✦</span> Thesign</a>
+    <div class="links">
+      <a href="#features">特性</a>
+      <a href="#library">设计库</a>
+      <a href="#learn">学习</a>
+      <a href="#download">下载</a>
+      <a class="btn ink" href="https://github.com/mhplala/thesign-web/releases/latest/download/Thesign.dmg">下载 macOS 版</a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="kicker fade">原生 macOS · agent-native 设计工作室</div>
+    <h1 class="fade" style="animation-delay:.05s">从一句话，<br>到可交付的设计作品</h1>
+    <p class="lede fade" style="animation-delay:.12s">Thesign 把<b style="color:var(--ink);font-weight:500">生成、评审、版本、导出与交付</b>，放进一个本地优先的设计工作流。</p>
+    <div class="cta fade" style="animation-delay:.18s">
+      <a class="btn ink lg" href="https://github.com/mhplala/thesign-web/releases/latest/download/Thesign.dmg">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+        下载 Thesign
+      </a>
+      <a class="btn lg" href="https://github.com/mhplala/thesign-web">在 GitHub 查看</a>
+      <div class="meta">macOS 原生 · <b>Developer ID 签名 · Apple 公证</b></div>
+    </div>
+
+    <div class="stats fade tnum" style="animation-delay:.22s">
+      <div class="stat"><div class="n">150</div><div class="l">品牌设计系统</div></div>
+      <div class="stat"><div class="n">155</div><div class="l">专业 Skills</div></div>
+      <div class="stat"><div class="n">109</div><div class="l">场景模板</div></div>
+      <div class="stat"><div class="n">9</div><div class="l">内置导出格式</div></div>
+    </div>
+
+    <div class="stage fade" style="animation-delay:.3s">
+      <div class="app">
+        <div class="titlebar"><span class="tl"></span><span class="tl"></span><span class="tl"></span><span class="t">✦ Thesign — 季度财报</span></div>
+        <div class="appbody">
+          <aside class="rail"><span class="d on"></span><span class="d"></span><span class="d"></span><span class="d"></span></aside>
+          <section class="chat">
+            <div class="ubub">做一套美光季度财报 deck，联网查最新真实数字</div>
+            <div class="asst">
+              <div class="chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg> 联网 · micron.com/investors</div>
+              <div class="chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a5 5 0 015 5c0 2-1.5 3-1.5 5h-7C8.5 11 7 10 7 8a5 5 0 015-5z"/><path d="M9 18h6M10 21h4"/></svg> 推理 · 绑定 Arc 设计系统到 :root</div>
+              <div class="shimmer"></div>
+              <div class="file"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg> index.html <span class="chip ok" style="background:none;border:none;padding:0">✓</span></div>
+            </div>
+          </section>
+          <section class="canvas">
+            <span class="spark">✦</span>
+            <div class="slide">
+              <div class="kick">05 · Segments &amp; Cash</div>
+              <div class="ttl">数据中心营收破 $25B</div>
+              <div class="row"><span class="bar" style="height:38%"></span><span class="bar" style="height:52%"></span><span class="bar" style="height:61%"></span><span class="bar ink" style="height:88%"></span><span class="bar" style="height:70%"></span><span class="bar" style="height:79%"></span></div>
+              <div class="src">Source: Micron Q3 FY2026 · 来源已标注</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="eyebrow kicker">Agent-native studio</div>
+    <div class="h2">不是聊天窗口，是会产出文件的设计工作室。</div>
+    <p class="sub">从网页、deck、组件到视频与课程，Thesign 让 agent 真正进入设计流程。</p>
+    <div class="grid">
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3l1.5 4L11 8.5 6.5 10 5 14l-1.5-4L-1 8.5"/><path d="M5 3l1.5 4L11 8.5 6.5 10 5 14 3.5 10 -1 8.5z" transform="translate(2 0)"/><path d="M16 11l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></div><h3>一句话，多形态产出</h3><p>网页、原型、deck、React 组件、SVG 图表、实时看板、迷你应用，也能做图像、TTS 与自动录制 MP4 运镜。实时预览、继续细化、任意消息分叉。</p><span class="tag">Generate</span></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg></div><h3>用你的模型，在本地跑</h3><p>BYOK + 本地 CLI agent：Claude Code、Codex、OpenCode、Gemini，以及 Anthropic、OpenAI、Gemini、DeepSeek、Ollama 与任意 OpenAI 兼容端点；每个项目可单独换后端。</p><span class="tag">Local · BYOK</span></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></div><h3>联网查真实数据</h3><p>财报、新闻、价格、规格自动搜索，并在页面内标注来源。需要事实时 Thesign 查证，而不是凭模型记忆编。</p><span class="tag">Sources</span></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2 6 4-14 2 8h6"/></svg></div><h3>看得见 agent 怎么干</h3><p>实时显示推理过程与每一次工具调用：联网、读取、运行、生成都可追踪。透明，比黑盒更值得托付。</p><span class="tag">Trace</span></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M8.2 6.6C12 6 15 7 15.6 10"/></svg></div><h3>文件、版本、分支都有</h3><p>产物就是文件。每次细化生成新版本，历史可回看；对话可分叉、切换，多项目用浏览器式标签页管理。</p><span class="tag">Versions</span></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4l7 16 2-7 7-2z"/></svg></div><h3>直接在预览上改</h3><p>检查元素、评论打点、直接改字、自由画笔；实时调参面板解析 :root 的 CSS 变量，用色板和滑块即时调整配色与尺寸。</p><span class="tag">Inspect</span></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></div><h3>内置九种交付格式</h3><p>导出 HTML、PDF、PPTX、MP4、JSX、SVG、Markdown、TXT、ZIP，无需外部工具；一键交付代码，把作品和设计系统说明交给本地 coding agent 继续实现。</p><span class="tag">Export</span></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5 5.5.8-4 4 1 5.5L12 21l-5-2.7 1-5.5-4-4 5.5-.8z"/></svg></div><h3>五维设计评审</h3><p>Critique 从理念、层级、执行、针对性、克制五个维度评分点评，并能把改进意见一键套回作品。</p><span class="tag">Critique</span></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 7l-4 4a4 4 0 005.7 5.7l1.3-1.3M15 17l4-4a4 4 0 00-5.7-5.7l-1.3 1.3"/></svg></div><h3>MCP 双向连接</h3><p>连接外部 MCP server；Thesign 也可作为 MCP server 运行，将 150 套设计系统、155 个 skills、109 个模板暴露给 Claude Code、Cursor 等 agent。</p><span class="tag">MCP</span></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>重复任务自动跑</h3><p>把固定设计任务保存为每时、每天、每周的自动化。Thesign 常驻菜单栏，在后台按节奏生成与更新。</p><span class="tag">Automate</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="library">
+  <div class="wrap">
+    <div class="eyebrow kicker">Design intelligence</div>
+    <div class="h2">品牌、技能、模板，<br>不再散落在提示词里。</div>
+    <p class="sub">150 套品牌设计系统绑定配色、字体、间距与视觉规则；155 个 skills 覆盖网页、海报、PPT、Figma、GSAP、three.js、shader、数据可视化、3D mockup、简历等专业场景；109 个模板让常见任务直接进入可用状态。</p>
+    <div class="brands">
+      <span>Apple</span><span>Arc</span><span>Airbnb</span><span>Ant Design</span><span>Canva</span><span>Claude</span><span>BMW</span><span>Bugatti</span><span>Binance</span><span>Cisco</span><span>Brutalism</span><span>Claymorphism</span><span>Bento</span><span>Swiss</span><span>Editorial</span><span class="more">+135 套</span>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="learn">
+  <div class="wrap">
+    <div class="eyebrow kicker">Learning mode</div>
+    <div class="h2">把资料，变成一门<br>可复习的交互课。</div>
+    <p class="sub">导入代码库、PDF、EPUB 或 GitHub 仓库，Thesign 按原文消化为语料，生成 grounded 导师、知识地图、课程大纲和成套交互课件。</p>
+    <div class="steps">
+      <div class="step reveal"><h3>导入材料</h3><p>支持代码库、PDF、EPUB、GitHub 仓库与子目录，先建立可信语料。</p></div>
+      <div class="step reveal"><h3>生成结构</h3><p>从原文提炼知识地图、课程大纲与讲解路径，不离开资料乱发挥。</p></div>
+      <div class="step reveal"><h3>并行成课</h3><p>一次生成可复习的交互课件，把学习材料变成可运行的体验。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="eyebrow kicker">Trust by architecture</div>
+    <div class="h2">本地优先，BYOK，<br>签名公证，零云锁定。</div>
+    <p class="sub">纯 SwiftUI 原生应用，自带模型即可零云依赖；你也可以接入自己的 key、本地模型或团队端点。交付的是工具，不是云端订阅黑盒。</p>
+    <div class="badges reveal">
+      <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12l2 2 4-4"/></svg> Developer ID 签名 · Apple 公证</span>
+      <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg> 本地优先 · 自带模型</span>
+      <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 零云锁定 · 你的 key 你掌控</span>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <blockquote class="quote reveal">
+      <span class="sp">✦</span>
+      <p>少一点表演，<br>多一点可验证的产出。</p>
+      <cite>Quiet-craft · Thesign 的设计语言</cite>
+    </blockquote>
+  </div>
+</section>
+
+<section class="band" id="download">
+  <div class="wrap">
+    <div class="dl reveal">
+      <div class="kicker" style="margin-bottom:14px">现在就装</div>
+      <div class="h2" style="font-size:clamp(22px,3vw,28px)">用 agent 做真正的设计工作</div>
+      <p class="sub" style="margin-bottom:26px">原生 macOS。命令面板、项目标签页、品牌库、skills、模板、导出与自动化全部内置。</p>
+      <a class="btn ink lg" href="https://github.com/mhplala/thesign-web/releases/latest/download/Thesign.dmg">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+        下载 Thesign for macOS
+      </a>
+      <div class="v tnum"><span class="dot">●</span> v0.1.2 · macOS 14+ · Apple Silicon &amp; Intel · ~6 MB</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="sp">✦</span> Thesign
+    <span style="color:var(--faint)">· 移植自 <a href="https://github.com/mhplala/open-design">open-design</a>，Ideogram「quiet-craft」质感</span>
+    <span class="right"><a href="https://github.com/mhplala/thesign-web">GitHub</a><a href="https://github.com/mhplala/thesign-web/releases">Releases</a></span>
+  </div>
+</footer>
+
+<script>
+  const io=new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%3*0.05)+'s';io.observe(el)});
+</script>
+</body>
+</html>
